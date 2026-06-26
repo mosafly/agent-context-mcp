@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-r"""Read-only FastMCP server exposing local Codex conversation context to Hermes.
+r"""Read-only FastMCP server exposing local Codex conversation context to other agents.
 
 Source files:
     ~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl  (override with CODEX_SESSIONS_ROOT)
@@ -9,7 +9,7 @@ Privacy/safety rules:
 - Never import reasoning.encrypted_content.
 - Exclude developer/system messages by default.
 - Include tool calls/outputs only when explicitly requested, and summarize/truncate outputs.
-- Redact secrets with the same patterns used by the local hermes_context MCP.
+- Redact secrets with the shared patterns used across the three context servers.
 - Tolerate JSONL files still being written by ignoring invalid JSON lines.
 """
 from __future__ import annotations

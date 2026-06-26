@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-r"""Read-only FastMCP server exposing local Claude Code conversation context to Hermes.
+r"""Read-only FastMCP server exposing local Claude Code conversation context to other agents.
 
 Source files:
     ~/.claude/projects/<encoded-project-dir>/<session-uuid>.jsonl  (override with CLAUDE_PROJECTS_ROOT)
@@ -17,7 +17,7 @@ Privacy/safety rules (same contract as codex_context):
 - Never import assistant "thinking" reasoning blocks (or their signatures)
   unless include_commentary=true.
 - Include tool_use/tool_result only when include_tools=true, and summarize/truncate.
-- Redact secrets with the same patterns used by the local hermes_context MCP.
+- Redact secrets with the shared patterns used across the three context servers.
 - Tolerate JSONL files still being written by ignoring invalid JSON lines.
 """
 from __future__ import annotations
