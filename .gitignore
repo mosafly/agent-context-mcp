@@ -3,4 +3,22 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
+.env
+.env.*
+!.env.example
 .DS_Store
+
+# Never commit local AI-agent data or credentials
+.codex/
+.claude/
+.hermes/
+sessions/
+*.db
+*.sqlite
+*.sqlite3
+*.jsonl
+*.log
+coverage.xml
+htmlcov/
+dist/
+build/

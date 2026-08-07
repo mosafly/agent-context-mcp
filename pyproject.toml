@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agent-context-mcp"
+version = "2.0.0"
+description = "A privacy-first MCP server for sanitized local context across AI coding agents."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "David Amos Djoro" }]
+keywords = ["mcp", "model-context-protocol", "claude-code", "codex", "hermes", "privacy"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Topic :: Software Development :: Libraries",
+]
+dependencies = ["mcp>=1.2.0"]
+
+[project.urls]
+Homepage = "https://github.com/mosafly/agent-context-mcp"
+Repository = "https://github.com/mosafly/agent-context-mcp"
+Issues = "https://github.com/mosafly/agent-context-mcp/issues"
+
+[project.scripts]
+agent-context-mcp = "agent_context_mcp.server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent_context_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
