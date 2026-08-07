@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="A practical 10-minute checklist for handing work between AI coding agents without leaking private context.">
+  <title>The 10-Minute AI Agent Handoff Checklist</title>
+  <style>
+    :root { --ink:#101828; --muted:#586174; --line:#d9dfeb; --canvas:#f5f7fb; --card:#fff; --accent:#635bff; --accent-dark:#4840dc; }
+    * { box-sizing:border-box } body { margin:0; background:var(--canvas); color:var(--ink); font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    .wrap { width:min(1060px,calc(100% - 40px)); margin:auto; }
+    header { padding:20px 0; display:flex; justify-content:space-between; align-items:center; font-weight:750; }
+    .brand { letter-spacing:-.04em; } .brand i { color:var(--accent); font-style:normal; }
+    .pill { color:var(--accent-dark); background:#ebeaff; border-radius:999px; font-size:13px; font-weight:700; padding:6px 11px; }
+    main { display:grid; grid-template-columns:1.1fr .9fr; gap:56px; padding:70px 0 74px; align-items:center; }
+    h1 { font-size:clamp(42px,6vw,70px); line-height:.99; letter-spacing:-.065em; margin:16px 0 24px; max-width:700px; }
+    h1 strong { color:var(--accent); font-weight:inherit; } .lede { max-width:590px; font-size:20px; color:var(--muted); margin-bottom:30px; }
+    .proof { display:flex; gap:16px; flex-wrap:wrap; color:#3f4a5b; font-size:14px; font-weight:650; } .proof span::before { content:"✓"; color:var(--accent); margin-right:7px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:28px; box-shadow:0 18px 50px rgba(32,45,80,.10); }
+    .card h2 { margin:0 0 4px; font-size:25px; letter-spacing:-.04em; } .card p { color:var(--muted); margin:0 0 20px; }
+    label { font-size:13px; font-weight:750; display:block; margin:15px 0 6px; } input { width:100%; padding:13px 14px; border:1px solid #bfc8d8; border-radius:9px; font:inherit; }
+    button { width:100%; border:0; background:var(--accent); color:white; padding:14px; border-radius:9px; font:inherit; font-weight:800; margin-top:20px; cursor:pointer; } button:hover { background:var(--accent-dark) }
+    small { display:block; color:var(--muted); text-align:center; margin-top:12px; font-size:12px; } .note { border-top:1px solid var(--line); margin-top:22px; padding-top:16px; color:var(--muted); font-size:13px; }
+    section { padding:56px 0 80px; border-top:1px solid var(--line); } h3 { font-size:30px; letter-spacing:-.05em; margin:0 0 22px; } .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }.item { padding:22px; background:#fff; border:1px solid var(--line); border-radius:16px; } .n { color:var(--accent); font-weight:800; font-size:13px; } .item h4 { font-size:18px; margin:6px 0; letter-spacing:-.03em; } .item p { margin:0; color:var(--muted); font-size:14px; }
+    footer { padding:25px 0 45px; color:var(--muted); font-size:14px; display:flex; gap:15px; justify-content:space-between; flex-wrap:wrap; } footer a { color:inherit; }
+    @media(max-width:760px) { main { grid-template-columns:1fr; padding:36px 0 48px; gap:28px; } .grid { grid-template-columns:1fr; } h1 { font-size:48px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header><div class="brand">agent<i>_</i>context</div><div class="pill">Free checklist</div></header>
+    <main>
+      <div>
+        <div class="pill">For developers using more than one AI coding agent</div>
+        <h1>Stop <strong>re-explaining</strong> your work to every AI tool.</h1>
+        <p class="lede">A practical 10-minute checklist for handing tasks between Claude Code, Codex, and Hermes — without dumping a private transcript into the next chat.</p>
+        <div class="proof"><span>Local-first workflow</span><span>Privacy checklist included</span><span>Copy-paste handoff template</span></div>
+      </div>
+      <aside class="card">
+        <h2>Get the checklist</h2>
+        <p>One concise guide. No generic “AI productivity” fluff.</p>
+        <!-- Connect this form to your provider (ConvertKit, Beehiiv, Buttondown, etc.) before publishing. -->
+        <form id="lead-form" action="YOUR_FORM_ENDPOINT" method="post">
+          <label for="email">Work email</label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required>
+          <button type="submit">Send me the checklist →</button>
+        </form>
+        <small>No spam. Unsubscribe anytime.</small>
+        <div class="note"><strong>Implementation note:</strong> this is a static, preview-ready landing page. Replace <code>YOUR_FORM_ENDPOINT</code> with your email provider’s form endpoint before deploying.</div>
+      </aside>
+    </main>
+    <section>
+      <h3>What’s inside</h3>
+      <div class="grid">
+        <div class="item"><div class="n">01</div><h4>The five facts that matter</h4><p>Give the next agent the goal, state, constraints, evidence, and next decision.</p></div>
+        <div class="item"><div class="n">02</div><h4>What must not cross</h4><p>A practical filter for secrets, hidden instructions, internal reasoning, and raw logs.</p></div>
+        <div class="item"><div class="n">03</div><h4>A handoff template</h4><p>Copy it into any agent before the work continues — and stop starting from zero.</p></div>
+      </div>
+    </section>
+    <footer><span>Built for the <a href="https://github.com/mosafly/agent-context-mcp">agent-context-mcp</a> community.</span><span>MIT open source · Local-first by default</span></footer>
+  </div>
+</body>
+</html>
