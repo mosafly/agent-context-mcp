@@ -1,93 +1,152 @@
 # agent-context-mcp
 
-Three read-only [MCP](https://modelcontextprotocol.io) servers that let your AI coding agents read **each other's** conversation history — so you can pick up in one tool exactly where you left off in another.
+**One privacy-first MCP server for developers who work across AI coding agents.**
 
-If you run more than one coding agent (Claude Code, Codex, Hermes), they normally have no idea what you did in the others. You end up re-explaining the same context several times a day. These servers fix that: each agent can read the past conversations of the others, **read-only and sanitized**.
+Move between Claude Code, Codex, and Hermes without re-explaining what happened. `agent-context-mcp` reads the useful parts of your **local** agent history, sanitizes them, and returns structured Markdown through one MCP interface.
 
-| Server | Reads | Source |
-|---|---|---|
-| `hermes_context` | Hermes sessions | `state.db` (SQLite) |
-| `codex_context` | Codex sessions | `~/.codex/sessions/**/rollout-*.jsonl` |
-| `claude_code_context` | Claude Code sessions | `~/.claude/projects/**/*.jsonl` |
+> **Local-first. Read-only. Sanitized before output.**
 
-## Safety contract
+## Why this exists
 
-Every server is strictly read-only and sanitizes before returning anything:
+When you switch AI coding tools, each one starts without the decisions, failures, and next steps from the others. This server gives a selected client a safe, read-only view of local context from:
 
-- **Read-only.** Source transcripts/databases are opened read-only. Nothing is ever written back.
-- **No hidden instructions.** System/developer messages, base instructions and harness bootstrap blocks (slash commands, `<system-reminder>`, project memory dumps) are excluded.
-- **No reasoning leaks.** Assistant "thinking"/reasoning and encrypted chains-of-thought are dropped unless explicitly requested.
-- **Tools are opt-in.** Tool calls/outputs are excluded by default and truncated when included.
-- **Secrets redacted.** API keys, tokens and JWTs are replaced with `[REDACTED_SECRET]`.
-- **Tolerates live writes.** A half-written trailing JSON line in an active session is ignored, not fatal.
+- **Claude Code**
+- **Codex**
+- **Hermes**
 
-Output is structured Markdown, not raw JSON.
+It also discovers local AI harnesses, MCP configurations, and CLI runtimes — and can generate **dry-run proposals** for skills or MCP migration.
 
-## Requirements
+## Your sessions stay local
 
-- Python 3.10+
-- The `mcp` package (installed below)
+`agent-context-mcp` is not a session-sync product.
+
+- No hosted service by default
+- No telemetry or analytics
+- No background uploads
+- No writes to source session stores
+- No secrets, raw configuration values, or auth headers returned
+- No remote network connection unless you explicitly enable and deploy one
+
+Before output, source adapters exclude system/developer instructions, bootstrap dumps, encrypted/internal reasoning, and secret-shaped values. Tool output is opt-in and bounded. Active JSONL files with a partial trailing line are tolerated.
+
+**Never commit your agent data.** This repository ignores session stores, JSONL files, local databases, credentials, and `.env` files. Its tests check for personal Windows paths and project-specific markers.
+
+## Install
+
+### From source (current)
 
 ```bash
-pip install -r requirements.txt
+git clone https://github.com/mosafly/agent-context-mcp.git
+cd agent-context-mcp
+python -m pip install .
 ```
 
-By default each server auto-detects its source under your home directory. Override with env vars if your stores live elsewhere:
-
-- `CODEX_SESSIONS_ROOT` (default `~/.codex/sessions`)
-- `CLAUDE_PROJECTS_ROOT` (default `~/.claude/projects`)
-- `HERMES_HOME` (default `%LOCALAPPDATA%/hermes` on Windows, else `~/.hermes`)
-
-## Install per agent
-
-Use your Python interpreter (`python` below — use the full path to the interpreter where you installed `mcp`).
+Requires Python 3.10+.
 
 ### Claude Code
 
 ```bash
-claude mcp add codex_context       --scope user -- python /path/to/agent-context-mcp/servers/codex_context_mcp.py
-claude mcp add hermes_context      --scope user -- python /path/to/agent-context-mcp/servers/hermes_context_mcp.py
-# (optional) read your own past Claude Code sessions:
-claude mcp add claude_code_context --scope user -- python /path/to/agent-context-mcp/servers/claude_code_context_mcp.py
+claude mcp add --scope user agent_context -- agent-context-mcp
 ```
 
-### Codex (`~/.codex/config.toml`)
+### Codex CLI
 
-```toml
-[mcp_servers.claude_code_context]
-command = 'python'
-args = ['/path/to/agent-context-mcp/servers/claude_code_context_mcp.py']
-
-[mcp_servers.hermes_context]
-command = 'python'
-args = ['/path/to/agent-context-mcp/servers/hermes_context_mcp.py']
+```bash
+codex mcp add agent_context -- agent-context-mcp
 ```
 
 ### Hermes
 
 ```bash
-hermes mcp add codex_context       --command python --args /path/to/agent-context-mcp/servers/codex_context_mcp.py
-hermes mcp add claude_code_context --command python --args /path/to/agent-context-mcp/servers/claude_code_context_mcp.py
+hermes mcp add agent_context --command agent-context-mcp
 ```
 
-> Restart the agent's session after adding a server so its MCP cache picks it up.
+### Claude Desktop
 
-## Full mesh
+Add this to `claude_desktop_config.json` and restart Claude Desktop:
 
-Register all three servers in all three agents and every agent can read every agent (its own past sessions included):
+```json
+{
+  "mcpServers": {
+    "agent_context": {
+      "command": "agent-context-mcp",
+      "args": []
+    }
+  }
+}
+```
 
-| Agent | reads Hermes | reads Codex | reads Claude Code |
-|---|---|---|---|
-| Claude Code | ✅ | ✅ | ✅ |
-| Codex | ✅ | ✅ | ✅ |
-| Hermes | ✅ | ✅ | ✅ |
+Start a new client session after installing so the MCP tool cache refreshes.
 
-## Tools
+## One unified interface
 
-- `hermes_context`: `list_hermes_conversations`, `search_hermes_conversations`, `get_hermes_conversation_context`, `get_latest_hermes_conversation_context`
-- `codex_context`: `codex_list_conversations`, `codex_search_conversations`, `codex_read_conversation`, `codex_read_latest_conversation`, `codex_export_context_bundle`
-- `claude_code_context`: `claude_code_list_conversations`, `claude_code_search_conversations`, `claude_code_read_conversation`, `claude_code_read_latest_conversation`, `claude_code_export_context_bundle`
+All conversation tools take a source:
+
+```text
+hermes | codex | claude_code
+```
+
+| Tool | Purpose |
+| --- | --- |
+| `agent_list_conversations` | List sanitized local conversations |
+| `agent_search_conversations` | Search sanitized text |
+| `agent_read_conversation` | Read one selected conversation |
+| `agent_read_latest_conversation` | Read the latest conversation |
+| `agent_export_context_bundle` | Produce a bounded handoff bundle without writing a file |
+| `agent_detect_harnesses` | Detect known local AI harnesses |
+| `agent_detect_harness_mcps` | Discover MCP names without secret values |
+| `agent_detect_harness_runtimes` | Locate CLI runtimes without launching desktop apps |
+| `agent_propose_skill_installs` | Produce a skill migration dry-run |
+| `agent_propose_mcp_installs` | Produce a sanitized MCP migration dry-run |
+
+Migration proposals never edit configuration, copy skills, install packages, or transfer credentials.
+
+## Supported clients
+
+| Client | Local `stdio` | Remote HTTPS |
+| --- | ---: | ---: |
+| Claude Code | ✅ | — |
+| Codex CLI | ✅ | — |
+| Hermes / Hermes CLI | ✅ | — |
+| Claude Desktop | ✅ | — |
+| Claude Cowork / claude.ai | ❌ | ✅ via an authenticated gateway |
+| ChatGPT Desktop / Web | ❌ | ✅ via an authenticated gateway |
+
+Cloud clients cannot access your `localhost` or execute a local `stdio` command. Do not expose this server directly to the public internet.
+
+## Optional local HTTP mode
+
+The default transport is `stdio`. A local Streamable HTTP server is available only after an explicit opt-in:
+
+```bash
+AGENT_CONTEXT_ALLOW_HTTP=1 agent-context-mcp \
+  --transport streamable-http \
+  --host 127.0.0.1 \
+  --port 8000
+```
+
+For Cowork, claude.ai, ChatGPT, or any cloud client, place an authenticated HTTPS gateway in front of the service. Require OAuth or equivalent authentication, rate limits, and a deliberate deployment decision. Never publish a direct session reader without those controls.
+
+## Configuration
+
+The bundled adapters use local defaults for common session locations. Set these environment variables only when your stores live elsewhere:
+
+```text
+CODEX_SESSIONS_ROOT
+CLAUDE_PROJECTS_ROOT
+HERMES_HOME
+```
+
+Paths are read locally; their contents are never uploaded by this package.
+
+## Development
+
+```bash
+python -m pip install -e .
+python -m unittest discover -s tests
+python -m py_compile src/agent_context_mcp/*.py src/agent_context_mcp/adapters/*.py
+```
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
